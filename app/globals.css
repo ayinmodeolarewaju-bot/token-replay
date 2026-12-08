@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #14110e;
+  --paper-2: #1c1814;
+  --ink: #f6f1e8;
+  --mute: #b7aa9a;
+  --signal: #e8ff6a;
+  --gold: #f2b45a;
+  --heat: #ff5d45;
+  --line: rgba(246, 241, 232, 0.14);
+  --background: var(--paper);
+  --foreground: var(--ink);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-signal: var(--signal);
+  --color-gold: var(--gold);
+  --color-heat: var(--heat);
+  --color-line: var(--line);
+  --font-sans: var(--font-outfit), "Outfit", sans-serif;
+  --font-mono: var(--font-plex), "IBM Plex Mono", ui-monospace, monospace;
+}
+
+body {
+  background:
+    radial-gradient(900px 420px at 10% -10%, rgba(232, 255, 106, 0.06), transparent 55%),
+    var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+.font-display {
+  font-family: var(--font-fraunces), Fraunces, Georgia, serif;
+  font-optical-sizing: auto;
+}
+
+.reel-shell {
+  padding: 10px;
+  border-radius: 28px;
+  background: #0c0a09;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(246, 241, 232, 0.14);
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--signal);
+  color: #14110e;
+}
+
+input[type="range"] {
+  appearance: none;
+  height: 2px;
+  background: rgba(246, 241, 232, 0.2);
+  border-radius: 999px;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--signal);
+  border: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
