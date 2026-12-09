@@ -6,6 +6,7 @@ import { FilmCanvas, type FilmHandle } from "@/components/FilmCanvas";
 import { downloadBlob, exportReel, pickRecorderType } from "@/lib/export-video";
 import { formatAsOf, formatClock, formatDay, formatPct, formatUsd, shortAddress } from "@/lib/format";
 import { tapeStats } from "@/lib/stats";
+import { buildVerdicts } from "@/lib/verdict";
 import { activeMoment, buildTimeline, chapterAt } from "@/lib/timeline";
 import type { Aspect, ReplayModel } from "@/lib/types";
 
@@ -275,6 +276,19 @@ export function ReplayPlayer({
             <Stat label="Return" value={formatPct(stats.change)} />
           </dl>
         ) : null}
+        <h2 className="font-display mt-8 text-3xl">Verdict</h2>
+        {model.source === "sample" ? (
+          <p className="mt-2 text-sm text-mute">These lines describe the sample tape, not a live CoinGecko print.</p>
+        ) : null}
+        <ul className="mt-4 grid gap-3">
+          {buildVerdicts(model).map((verdict) => (
+            <li key={verdict.id} className="rounded-2xl border border-line px-4 py-3">
+              <p className="font-mono text-[0.68rem] tracking-[0.16em] text-mute uppercase">{verdict.title}</p>
+              <p className="mt-1 text-ink">{verdict.text}</p>
+            </li>
+          ))}
+        </ul>
+        <BlinkShare address={model.token.address} symbol={model.token.symbol} />
         {model.warnings.length ? (
           <ul className="mt-6 grid gap-2">
             {model.warnings.map((warning) => (
@@ -302,6 +316,40 @@ export function ReplayPlayer({
           Back to the lobby
         </Link>
       </section>
+    </div>
+  );
+}
+
+function BlinkShare({ address, symbol }: { address: string; symbol: string }) {
+  const [copied, setCopied] = useState<string | null>(null);
+  const replayPath = `/replay/${address}`;
+  const actionUrl = typeof window === "undefined" ? replayPath : `${window.location.origin}${replayPath}`;
+  const blink = `https://dial.to/?action=solana-action:${actionUrl}`;
+
+  async function copy(value: string, label: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(label);
+    } catch {
+      setCopied("Copy failed. The address is in the bar.");
+    }
+  }
+
+  return (
+    <div className="mt-6 rounded-2xl border border-line px-4 py-3">
+      <p className="font-mono text-[0.68rem] tracking-[0.16em] text-mute uppercase">Solana Blink</p>
+      <p className="mt-2 text-sm text-mute">
+        Share {symbol} as a Blink. Opening it does not sign a transaction and does not move funds.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" onClick={() => void copy(blink, "Blink copied")} className="rounded-full border border-line px-3 py-2 text-sm">
+          Copy Blink
+        </button>
+        <button type="button" onClick={() => void copy(actionUrl, "Link copied")} className="rounded-full border border-line px-3 py-2 text-sm">
+          Copy link
+        </button>
+      </div>
+      {copied ? <p className="mt-2 text-sm text-signal">{copied}</p> : null}
     </div>
   );
 }

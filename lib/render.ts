@@ -1,5 +1,6 @@
 import { clamp, formatAsOf, formatCount, formatDay, formatPct, formatUsd, shortAddress, smoothstep, timeframeLabel } from "./format";
 import { tapeStats } from "./stats";
+import { buildVerdicts } from "./verdict";
 import { activeMoment, chapterAt, type Timeline } from "./timeline";
 import type { Candle, Moment, MomentKind, ReplayModel } from "./types";
 
@@ -550,8 +551,23 @@ function drawEnd(ctx: CanvasRenderingContext2D, model: ReplayModel, local: numbe
       ctx.fillStyle = MUTE;
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
-      ctx.fillText(facts, pad, y + width * 0.11);
+      ctx.fillText(facts, pad, y + width * 0.1);
     }
+  }
+
+  const verdictTop = height * (portrait ? 0.5 : 0.54);
+  const verdictSize = Math.max(13, width * 0.028);
+  ctx.font = `500 ${verdictSize}px ${fonts.sans}`;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+  let cursor = verdictTop;
+  const ruleLimit = height * (portrait ? 0.64 : 0.66);
+  for (const verdict of buildVerdicts(model)) {
+    if (cursor + verdictSize > ruleLimit) break;
+    ctx.fillStyle = verdict.tone === "hot" ? HEAT : verdict.tone === "warn" ? GOLD : MUTE;
+    const shown = fitLine(ctx, verdict.film, width - pad * 2, verdictSize, 12, fonts.sans);
+    ctx.fillText(shown, pad, cursor);
+    cursor += verdictSize * 1.35;
   }
 
   const ruleY = height * (portrait ? 0.66 : 0.68);
@@ -694,6 +710,28 @@ function yAt(price: number, box: Box, domain: { min: number; max: number; log: b
 
 function xAt(index: number, box: Box, count: number) {
   return box.x + (index / Math.max(1, count - 1)) * box.w;
+}
+
+function fitLine(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  start: number,
+  min: number,
+  family: string,
+): string {
+  let size = start;
+  while (size >= min) {
+    ctx.font = `500 ${size}px ${family}`;
+    if (ctx.measureText(text).width <= maxWidth) return text;
+    size -= 1;
+  }
+  ctx.font = `500 ${min}px ${family}`;
+  let clipped = text;
+  while (clipped.length > 8 && ctx.measureText(`${clipped}…`).width > maxWidth) {
+    clipped = clipped.slice(0, -1);
+  }
+  return clipped.length < text.length ? `${clipped.trim()}…` : text;
 }
 
 function liveFacts(model: ReplayModel): string {

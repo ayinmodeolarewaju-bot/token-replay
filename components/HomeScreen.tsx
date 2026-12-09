@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { FilmCanvas, type FilmHandle } from "@/components/FilmCanvas";
+import { WalletPanel } from "@/components/WalletPanel";
 import { isMint, normalizeMint } from "@/lib/format";
 import { featuredModel, sampleTrending } from "@/lib/sample";
 import { buildTimeline } from "@/lib/timeline";
@@ -87,6 +88,7 @@ export function HomeScreen() {
           </button>
         </form>
         {error ? <p className="mt-3 text-sm text-heat">{error}</p> : null}
+        <WalletPanel />
         {trending?.notice ? <p className="mt-4 text-sm text-mute">{trending.notice}</p> : null}
 
         <div className="mt-8">

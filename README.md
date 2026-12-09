@@ -107,14 +107,45 @@ The reel is drawn on a canvas and recorded in the browser with `MediaRecorder` a
 
 - 9:16 is the phone cut for X.
 - 1:1 is the square cut.
-- The end card reads "made with Token Replay" and "data by CoinGecko".
+- The end card reads "made with Token Replay" and "data by CoinGecko", plus the verdict lines.
 - Clips are silent, so a track can be added on X without fighting an exported bed.
+
+## How Solana is used
+
+Token Replay reads Solana. It does not sign transactions and it cannot move funds.
+
+**Onchain tape.** Every replay is built from CoinGecko's Solana onchain endpoints: token, pool, OHLCV, trades, liquidity events, holders, and trending pools. The mint you paste is a Solana address.
+
+**Read-only wallet.** On the lobby, Phantom or Solflare connect through `@solana/wallet-adapter`. The app then asks the public mainnet RPC (`https://api.mainnet-beta.solana.com`) for fungible SPL token accounts, including Token-2022, and lists the ones with a balance. Each row has a Replay link. Connecting does not request a signature. There is no `signMessage`, no transaction, and no transfer. If the wallet is not installed, the button says so. Judges can ignore this panel and still paste a mint or play a sample tape.
+
+**Blink.** `public/actions.json` maps `/replay/**` to `/api/actions/replay/**`. The action's POST response is an external link back to the replay. The button is labeled "Watch. No signature." A results-page control copies a `dial.to` Blink for that mint. Opening it does not sign and does not move funds.
+
+## Verdict rules
+
+The verdict is computed in `lib/verdict.ts` from the numbers already on the tape. The same sentences appear on the results page and, in a shorter line, on the end card. If a number is missing, the line says it isn't in the print. Nothing is estimated.
+
+`token.top10Pct` is a percent, so 20.6 means 20.6%.
+
+| Check | Rule |
+| --- | --- |
+| Concentration | Top 10 at or above 50%: high. At or above 25% and below 50%: elevated. Below 25%: relatively spread out. |
+| Liquidity | No events: say so, and quote pool reserve when it exists. Otherwise compare added and pulled USD. One side is "more" only when it is at least 1.25× the other. At least 2× pulled is marked stronger. |
+| Drawdown | "Under the high" is `(high − last close) / high`. "Deepest drop" is the lowest low after the candle that made the high, divided by that high. Under 5% off the high, and deepest drop under 15%, is "within 5% of the tape high." |
+| Holders | Needs two chart points. Growth at or above 25% is growth. A fall of 15% or more is a fall. Anything between is "not a clear trend." If the token's latest holder count differs from the chart's last point by more than 5%, both numbers are printed. |
+
+![Read-only wallet on the lobby](docs/screenshots/wallet-readonly.png)
+
+![Verdict for the CLAUDIA live print](docs/screenshots/verdict-claudia.png)
+
+![End card with the same verdict](docs/screenshots/verdict-end-card.png)
 
 ## What is working, and what is not
 
 Working without a key:
 
-- Lobby, mint form, and three sample tapes
+- Lobby, mint form, three sample tapes, and saved live prints in `fixtures/live`
+- Read-only Phantom/Solflare connect, SPL balance list, and a no-signature Blink
+- Plain-English verdict on the page and on the end card
 - Full reel: title, price, liquidity, holders, end card
 - Scrub, play, pause, keyboard (space, arrows)
 - WebM and MP4 export in Chrome, vertical and square
